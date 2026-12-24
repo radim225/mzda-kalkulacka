@@ -8,16 +8,17 @@
  *   https://www.cnb.cz/cs/financni-stabilita/makroobezretnostni-politika/stanoveni-horni-hranice-uverovych-ukazatelu/
  *
  * - Zveřejněné interní limity mají jen dvě banky, viz `published` níže
- *   (KB DSTI v pásmu 50–60 %, počítá se s dolní hranicí; Air Bank DTI 8,5 / 9,5).
+ *   (KB DSTI v pásmu 50–60 %; Air Bank DTI 8,5 / 9,5).
  *
  * PŘEDPOKLAD (ostatní banky interní DSTI/DTI nezveřejňují):
- * - DSTI 45 % / 50 % do 36 let a rozpětí DTI 8–9,5 jako „obvyklá praxe“:
+ * - rozpětí DTI 8–9,5 jako „obvyklá praxe“:
  *   https://hypoteky.com/blog/kolik-si-muzu-pujcit-na-hypoteku/ (19. 10. 2026)
  * - DTI 8,5 / 9,5 je volba uvnitř tohoto rozpětí.
+ * DSTI volí uživatel, výchozí hodnotu počítá recommend.js.
  */
 export const LIMITS = Object.freeze({
-  standard: Object.freeze({ ltv: 0.8, dsti: 0.45, dti: 8.5 }),
-  under36: Object.freeze({ ltv: 0.9, dsti: 0.5, dti: 9.5 }),
+  standard: Object.freeze({ ltv: 0.8, dti: 8.5 }),
+  under36: Object.freeze({ ltv: 0.9, dti: 9.5 }),
 });
 
 export const MAX_TERM_YEARS = 30;
@@ -145,9 +146,8 @@ export const BANKS = Object.freeze([
     id: "kb",
     name: "Komerční banka",
     aliases: ["komerční banka"],
-    conditions: "Příjem na účet v KB, životní pojištění a pojištění nemovitosti u KP (každé 0,15 p. b.), energetická třída A nebo B. Metodika KB uvádí nejvyšší DSTI v pásmu 50–60 %, počítám s 50 %.",
+    conditions: "Příjem na účet v KB, životní pojištění a pojištění nemovitosti u KP (každé 0,15 p. b.), energetická třída A nebo B. Metodika KB uvádí nejvyšší DSTI v pásmu 50–60 %.",
     minLoan: 200_000,
-    published: { dsti: { standard: 50, under36: 50 } },
     adjust: { account: { pp: 0.5 }, insurance: { pp: 0.3 }, energy: { missing: 0.2 }, ltv90: 0 },
     maxAge: 75,
     source: "https://www.kb.cz/getmedia/0be647a9-681a-435a-936a-4644c09357fa/KB-Metodika-produkty-HU.pdf",

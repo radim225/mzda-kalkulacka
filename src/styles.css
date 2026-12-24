@@ -489,6 +489,19 @@ h1 {
   accent-color: var(--mint);
 }
 
+.dsti-title {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+}
+
+.dsti .seg {
+  flex-wrap: wrap;
+}
+
+.dsti .seg button:first-child {
+  flex-basis: 100%;
+}
+
 .list-title {
   margin: 22px 0 8px;
   font-size: 1.05rem;

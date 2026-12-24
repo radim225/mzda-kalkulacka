@@ -2,6 +2,7 @@ import { formatKc, parseKc } from "../format.js";
 import { calcHpp } from "../tax/hpp.js";
 import { BANKS, FIXATIONS, LIMITS, MAX_TERM_YEARS } from "./banks.js";
 import { personalOffer } from "./offer.js";
+import { recommendDsti } from "./recommend.js";
 
 const STORAGE_KEY = "mzda-kalkulacka-hypoteka";
 const STALE_DAYS = 7;
@@ -25,14 +26,16 @@ const state = {
   account: true,
   insurance: true,
   energy: false,
-  dsti: "",
+  dstiChoice: "rec", // "rec" nebo procenta: "45", "50", …
+  children: "",
+  living: "",
   dti: "",
   rate: "",
   overrides: {}, // { bankId: { dsti: "50", dti: "9" } }
 };
 
 const TEXT_FIELDS = [
-  "income", "partner", "age", "own", "payments", "debt", "dsti", "dti", "rate",
+  "income", "partner", "age", "own", "payments", "debt", "dti", "rate", "children", "living",
 ];
 const $ = (id) => document.getElementById(id);
 const pct = (n, digits = 2) =>
@@ -70,18 +73,28 @@ function baseLimits() {
   return a !== null && a < 36 ? LIMITS.under36 : LIMITS.standard;
 }
 
-/** Přednost: společná hodnota → údaj banky → předpoklad podle věku. */
+function recommendation() {
+  return recommendDsti(netIncome(), {
+    adults: parseKc(state.partner) > 0 ? 2 : 1,
+    children: Math.min(10, Math.max(0, Math.floor(parseKc(state.children)))),
+    ownCosts: /\d/.test(state.living) ? Math.max(0, parseKc(state.living)) : null,
+  });
+}
+
+function chosenDsti() {
+  return state.dstiChoice === "rec"
+    ? recommendation().dsti
+    : Number(state.dstiChoice) / 100;
+}
+
+/** DSTI volí uživatel; DTI: společná hodnota → údaj banky → předpoklad. */
 function defaultLimits(bankId) {
   const base = baseLimits();
   const group = base === LIMITS.under36 ? "under36" : "standard";
   const published = BANKS.find((b) => b.id === bankId)?.published;
-  const dsti = parseKc(state.dsti);
   const dti = parseKc(state.dti);
   return {
-    dsti:
-      dsti > 0
-        ? Math.min(dsti, 100) / 100
-        : (published?.dsti?.[group] ?? base.dsti * 100) / 100,
+    dsti: chosenDsti(),
     dti: dti > 0 ? dti : (published?.dti?.[group] ?? base.dti),
   };
 }
@@ -113,6 +126,7 @@ function createCard(bank) {
     ["dsti", "Strop podle DSTI"],
     ["dti", "Strop podle DTI"],
     ["ltv", "Strop podle LTV"],
+    ["left", "Po splátkách zbude"],
     ["price", "Cena nemovitosti"],
     ["rate", "Sazba pro mě"],
     ["term", "Délka splácení"],
@@ -213,16 +227,22 @@ function renderCard(bank, offer, result, limits) {
 
   for (const [key, value] of Object.entries(defaultLimits(bank.id))) {
     if (card.inputs[key]) {
-      card.inputs[key].placeholder = num(key === "dsti" ? value * 100 : value);
+      card.inputs[key].placeholder = num(key === "dsti" ? Math.round(value * 100) : value);
     }
   }
-  cells.dsti.dt.textContent = `Strop podle DSTI ${num(limits.dsti * 100)} %`;
+  cells.dsti.dt.textContent = `Strop podle DSTI ${num(Math.round(limits.dsti * 100))} %`;
   cells.dti.dt.textContent = `Strop podle DTI ${num(limits.dti)}×`;
   cells.ltv.dt.textContent = "Strop podle LTV";
   for (const key of ["dsti", "dti", "ltv"]) {
     const cap = result?.caps?.[key];
     cells[key].row.hidden = cap === undefined;
     cells[key].dd.textContent = formatKc(cap);
+  }
+  cells.left.row.hidden = !result?.available;
+  if (result?.available) {
+    cells.left.dd.textContent = formatKc(
+      netIncome() - Math.max(0, parseKc(state.payments)) - result.payment,
+    );
   }
   cells.price.row.hidden = !(result?.available && result.price);
   if (result?.price) {
@@ -274,6 +294,34 @@ function renderRatesInfo() {
   warn.textContent = `Sazby jsou ${days} dní staré, ověřte je u banky.`;
 }
 
+function renderDsti(net) {
+  const rec = recommendation();
+  const recPct = Math.round(rec.dsti * 100);
+  const chosen = chosenDsti();
+  const own = /\d/.test(state.living);
+  const note = [
+    net <= 0
+      ? "Zadejte příjem."
+      : rec.dsti > 0
+        ? `Doporučeno ${recPct} %: ${own ? "vaše výdaje" : "lidé s podobným příjmem utratí"} asi ${formatKc(Math.round(rec.living / 100) * 100)} měsíčně.`
+        : `Splátku nedoporučuji: ${own ? "vaše" : "běžné"} výdaje asi ${formatKc(Math.round(rec.living / 100) * 100)} spolknou celý příjem.`,
+  ];
+  if (net > 0 && chosen > 0) note.push(`Při ${Math.round(chosen * 100)} % zbude ${formatKc(net * (1 - chosen))}.`);
+  if (chosen > 0.5) note.push("Nad 50 % mám doloženou jen KB, u ostatních se zeptejte.");
+  const end = age() === null ? 0 : age() + state.years;
+  if (end > 65) note.push(`Splácení skončí v ${end} letech, v důchodu příjem obvykle klesne.`);
+  const box = $("hypo-dsti-note");
+  box.textContent = note.join(" ");
+  box.classList.toggle("warn", chosen > rec.dsti || chosen > 0.5);
+  $("hypo-dsti-rec").textContent = rec.dsti > 0 ? `Doporučeno ${recPct} %` : "Doporučeno";
+  $("hypo-living").placeholder = net > 0 ? num(Math.round(rec.living / 100) * 100) : "";
+  for (const btn of document.querySelectorAll("[data-hypo-dsti]")) {
+    const on = btn.dataset.hypoDsti === state.dstiChoice;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", String(on));
+  }
+}
+
 function render({ sort = true } = {}) {
   const net = netIncome();
   const own = !/\d/.test(state.own) ? null : Math.max(0, parseKc(state.own));
@@ -288,13 +336,13 @@ function render({ sort = true } = {}) {
       ? `Čistý příjem celkem ${formatKc(net)} (HPP, sleva na poplatníka).`
       : "Bez jednorázových odměn. U OSVČ si banky příjem počítají po svém.";
   $("hypo-years-out").textContent = `${state.years} let`;
-  $("hypo-dsti").placeholder = num(base.dsti * 100);
   $("hypo-dti").placeholder = num(base.dti);
   for (const btn of document.querySelectorAll("[data-hypo-income]")) {
     const on = btn.dataset.hypoIncome === state.incomeType;
     btn.classList.toggle("on", on);
     btn.setAttribute("aria-pressed", String(on));
   }
+  renderDsti(net);
   for (const btn of document.querySelectorAll("[data-hypo-fix]")) {
     const on = Number(btn.dataset.hypoFix) === state.fix;
     btn.classList.toggle("on", on);
@@ -341,6 +389,8 @@ function render({ sort = true } = {}) {
   if (sort) $("hypo-banks").append(...nodes);
 
   const best = list[0].result?.available ? list[0].result : null;
+  $("hypo-hero-label").textContent =
+    state.dstiChoice === "rec" ? "Doporučený úvěr" : `Nejvyšší odhad úvěru při DSTI ${state.dstiChoice} %`;
   $("hypo-best").textContent = best ? formatKc(best.loan) : "—";
   $("hypo-best-note").textContent = best
     ? `${list[0].bank.name}, ${pct(best.rate)}, splátka ${formatKc(best.payment)}` +
@@ -379,6 +429,9 @@ export async function initMortgage() {
   }
   for (const btn of document.querySelectorAll("[data-hypo-income]")) {
     btn.addEventListener("click", () => update("incomeType", btn.dataset.hypoIncome));
+  }
+  for (const btn of document.querySelectorAll("[data-hypo-dsti]")) {
+    btn.addEventListener("click", () => update("dstiChoice", btn.dataset.hypoDsti));
   }
   for (const btn of document.querySelectorAll("[data-hypo-fix]")) {
     btn.addEventListener("click", () => update("fix", Number(btn.dataset.hypoFix)));

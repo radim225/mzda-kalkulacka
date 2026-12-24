@@ -429,8 +429,20 @@
           <button type="button" data-hypo-fix="10">10 let</button>
         </div>
 
+        <div class="dsti">
+          <p class="dsti-title">Kolik z příjmu na splátky (DSTI)</p>
+          <p class="suggest" id="hypo-dsti-note" aria-live="polite"></p>
+          <div class="seg" role="group" aria-label="DSTI">
+            <button type="button" data-hypo-dsti="rec" id="hypo-dsti-rec">Doporučeno</button>
+            <button type="button" data-hypo-dsti="45">45 %</button>
+            <button type="button" data-hypo-dsti="50">50 %</button>
+            <button type="button" data-hypo-dsti="55">55 %</button>
+            <button type="button" data-hypo-dsti="60">60 %</button>
+          </div>
+        </div>
+
         <details class="howto" id="hypo-more">
-          <summary>Upřesnit: vlastní peníze, dluhy, slevy</summary>
+          <summary>Upřesnit: vlastní peníze, rodina, dluhy, slevy</summary>
         <label class="field">
           <span>Vlastní peníze <em>(volitelné, dopočte cenu nemovitosti)</em></span>
           <input id="hypo-own" type="text" inputmode="decimal" autocomplete="off" placeholder="nezadáno" />
@@ -439,6 +451,16 @@
           <span>Čistý příjem spolužadatele <em>(volitelné)</em></span>
           <input id="hypo-partner" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />
         </label>
+        <div class="field-pair">
+          <label class="field">
+            <span>Počet dětí</span>
+            <input id="hypo-children" type="text" inputmode="numeric" autocomplete="off" placeholder="0" />
+          </label>
+          <label class="field">
+            <span>Moje výdaje na život</span>
+            <input id="hypo-living" type="text" inputmode="decimal" autocomplete="off" />
+          </label>
+        </div>
         <div class="field-pair">
           <label class="field">
             <span>Splátky jiných úvěrů</span>
@@ -479,23 +501,17 @@
         </details>
 
         <details class="howto">
-          <summary>Limity DSTI a DTI, vlastní sazba</summary>
+          <summary>Limit DTI a vlastní sazba</summary>
           <p>
-            Interní limity zveřejňují jen KB (DSTI) a Air Bank (DTI). U ostatních
-            jsou předvyplněné hodnoty <strong>předpoklad</strong> podle obvyklé
-            praxe. Znáte-li je od banky nebo poradce, přepište je tady pro
-            všechny, nebo v detailu jedné banky.
+            DTI je celkový dluh jako násobek čistého ročního příjmu. Zveřejňuje
+            ho jen Air Bank, u ostatních je předvyplněná hodnota
+            <strong>předpoklad</strong>. Znáte-li DSTI nebo DTI konkrétní banky,
+            přepište je v jejím detailu.
           </p>
-          <div class="field-pair">
-            <label class="field">
-              <span>DSTI (%)</span>
-              <input id="hypo-dsti" type="text" inputmode="decimal" autocomplete="off" />
-            </label>
-            <label class="field">
-              <span>DTI (násobek)</span>
-              <input id="hypo-dti" type="text" inputmode="decimal" autocomplete="off" />
-            </label>
-          </div>
+          <label class="field">
+            <span>DTI (násobek)</span>
+            <input id="hypo-dti" type="text" inputmode="decimal" autocomplete="off" />
+          </label>
           <label class="field">
             <span>Vlastní sazba (%) <em>(přidá řádek do seznamu)</em></span>
             <input id="hypo-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="např. 4,5" />
@@ -517,15 +533,24 @@
             zadáte vlastní peníze).
           </p>
           <p>
-            <strong>Od ČNB:</strong> závazné je jen LTV 80 %, do 36 let 90 %.
-            Horní hranici DSTI a DTI teď nestanovuje, ale nad DSTI 40 % a DTI 8
-            žádá od bank obezřetnost.
+            <strong>Doporučené DSTI</strong> = co z příjmu zbývá po běžných
+            výdajích lidí s podobným příjmem a stejnou domácností, nejvýš 60 %.
+            Výdaje bez nájemného jsou z průzkumu
+            <a href="https://csu.gov.cz/produkty/spotrebni-vydaje-domacnosti-2025" target="_blank" rel="noopener">ČSÚ za rok 2025</a>.
+            Je to odhad pro vaše rozhodnutí, ne limit banky. Zadáte-li vlastní
+            výdaje, počítá se s nimi. Povolání výsledek nemění: výdaje na osobu
+            se u zaměstnanců a OSVČ liší asi o 5 %.
           </p>
           <p>
-            <strong>Co model nezná:</strong> životní náklady domácnosti podle
-            norem banky, děti, typ a délku pracovního poměru ani registry
-            dlužníků. Skutečná nabídka proto může být nižší, hlavně
-            u nižších příjmů.
+            <strong>Co dovolí banka:</strong> ČNB stanovuje závazně jen LTV
+            80 %, do 36 let 90 %. Nad DSTI 40 % a DTI 8 žádá od bank
+            obezřetnost. Obvyklé DSTI bývá 45 %, do 36 let 50 %. Vyšší strop
+            uvádí jen KB, v pásmu 50–60 %.
+          </p>
+          <p>
+            <strong>Co model nezná:</strong> normy výdajů jednotlivých bank, typ
+            a délku pracovního poměru ani registry dlužníků. U OSVČ si banky
+            příjem počítají po svém.
           </p>
           <p>
             <strong>Sazba pro mě</strong> = zveřejněná sazba „od“ + zveřejněné
