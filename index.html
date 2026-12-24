@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0c1220" />
     <meta
       name="description"
-      content="Orientační kalkulačka čisté mzdy zaměstnance (HPP) a take-home OSVČ IT s 60% paušálem. Česká republika, rok 2026."
+      content="Orientační kalkulačka čisté mzdy zaměstnance (HPP) a take-home OSVČ IT s 60% paušálem a výše hypotéky podle příjmu u jednotlivých bank. Česká republika, rok 2026."
     />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -27,7 +27,7 @@
           <span class="logo" aria-hidden="true"></span>
           <div>
             <h1>Mzda kalkulačka</h1>
-            <p class="sub">Čistá mzda a OSVČ IT · ČR 2026</p>
+            <p class="sub">Čistá mzda, OSVČ IT a hypotéka · ČR 2026</p>
           </div>
         </div>
       </header>
@@ -41,7 +41,7 @@
           aria-selected="true"
           data-tab="hpp"
         >
-          Zaměstnanec (HPP)
+          HPP
         </button>
         <button
           type="button"
@@ -51,7 +51,17 @@
           aria-selected="false"
           data-tab="osvc"
         >
-          OSVČ (IT)
+          OSVČ
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-hypo"
+          aria-controls="panel-hypo"
+          aria-selected="false"
+          data-tab="hypo"
+        >
+          Hypotéka
         </button>
       </nav>
 
@@ -62,13 +72,18 @@
         aria-labelledby="tab-hpp"
       >
         <div class="hero" aria-live="polite">
-          <p class="hero-label">Čistá mzda měsíčně</p>
+          <p class="hero-label" id="hpp-hero-label">Čistá mzda měsíčně</p>
           <p class="hero-value" id="hpp-net">0 Kč</p>
           <p class="hero-year" id="hpp-net-year"></p>
         </div>
 
+        <div class="seg" role="group" aria-label="Zadávám mzdu">
+          <button type="button" data-hpp-input="gross" class="on">Zadám hrubou</button>
+          <button type="button" data-hpp-input="net">Zadám čistou</button>
+        </div>
+
         <label class="field">
-          <span>Hrubá mzda</span>
+          <span id="hpp-gross-label">Hrubá mzda</span>
           <input
             id="hpp-gross"
             type="text"
@@ -80,7 +95,7 @@
           />
         </label>
 
-        <label class="field">
+        <label class="field" id="hpp-bonus-field">
           <span>Bonus / odměna <em>(počítá se jako mzda)</em></span>
           <input
             id="hpp-bonus"
@@ -372,6 +387,164 @@
         </div>
       </section>
 
+      <section
+        id="panel-hypo"
+        class="panel"
+        role="tabpanel"
+        aria-labelledby="tab-hypo"
+        hidden
+      >
+        <div class="hero" aria-live="polite">
+          <p class="hero-label" id="hypo-hero-label">Nejvyšší odhad úvěru</p>
+          <p class="hero-value" id="hypo-best">0 Kč</p>
+          <p class="hero-year" id="hypo-best-note"></p>
+        </div>
+
+        <div class="seg" role="group" aria-label="Zadávám příjem">
+          <button type="button" data-hypo-income="net">Čistý příjem</button>
+          <button type="button" data-hypo-income="gross">Hrubá mzda</button>
+        </div>
+
+        <div class="field-pair income-age">
+          <label class="field">
+            <span id="hypo-income-label">Čistý měsíční příjem</span>
+            <input id="hypo-income" type="text" inputmode="decimal" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Věk</span>
+            <input id="hypo-age" type="text" inputmode="numeric" autocomplete="off" placeholder="—" />
+          </label>
+        </div>
+        <p class="hint tight" id="hypo-income-hint"></p>
+
+        <label class="field range">
+          <span>Délka splácení: <strong id="hypo-years-out">30 let</strong></span>
+          <input id="hypo-years" type="range" min="5" max="30" step="1" />
+        </label>
+
+        <div class="seg" role="group" aria-label="Fixace">
+          <button type="button" data-hypo-fix="1">1 rok</button>
+          <button type="button" data-hypo-fix="3">3 roky</button>
+          <button type="button" data-hypo-fix="5">5 let</button>
+          <button type="button" data-hypo-fix="10">10 let</button>
+        </div>
+
+        <details class="howto" id="hypo-more">
+          <summary>Upřesnit: vlastní peníze, dluhy, slevy</summary>
+        <label class="field">
+          <span>Vlastní peníze <em>(volitelné, dopočte cenu nemovitosti)</em></span>
+          <input id="hypo-own" type="text" inputmode="decimal" autocomplete="off" placeholder="nezadáno" />
+        </label>
+        <label class="field">
+          <span>Čistý příjem spolužadatele <em>(volitelné)</em></span>
+          <input id="hypo-partner" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />
+        </label>
+        <div class="field-pair">
+          <label class="field">
+            <span>Splátky jiných úvěrů</span>
+            <input id="hypo-payments" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />
+          </label>
+          <label class="field">
+            <span>Zbývá z nich splatit</span>
+            <input id="hypo-debt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />
+          </label>
+        </div>
+        <fieldset class="fieldset">
+          <legend>Co splním kvůli nižší sazbě</legend>
+          <label class="switch">
+            <input type="checkbox" id="hypo-account" />
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>
+              Účet s příjmem u banky
+              <small>výplata na účet, u některých bank i platby kartou</small>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="hypo-insurance" />
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>
+              Pojištění podle banky
+              <small>pojistné se platí navíc, ve splátce není</small>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="hypo-energy" />
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>
+              Nemovitost v energetické třídě A nebo B
+              <small>starší byty ji obvykle nemají</small>
+            </span>
+          </label>
+        </fieldset>
+        </details>
+
+        <details class="howto">
+          <summary>Limity DSTI a DTI, vlastní sazba</summary>
+          <p>
+            Interní limity zveřejňují jen KB (DSTI) a Air Bank (DTI). U ostatních
+            jsou předvyplněné hodnoty <strong>předpoklad</strong> podle obvyklé
+            praxe. Znáte-li je od banky nebo poradce, přepište je tady pro
+            všechny, nebo v detailu jedné banky.
+          </p>
+          <div class="field-pair">
+            <label class="field">
+              <span>DSTI (%)</span>
+              <input id="hypo-dsti" type="text" inputmode="decimal" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>DTI (násobek)</span>
+              <input id="hypo-dti" type="text" inputmode="decimal" autocomplete="off" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Vlastní sazba (%) <em>(přidá řádek do seznamu)</em></span>
+            <input id="hypo-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="např. 4,5" />
+          </label>
+        </details>
+
+        <h2 class="list-title">Kolik kde půjčí</h2>
+        <p class="hint tight" id="hypo-rates-date"></p>
+        <p class="note" id="hypo-rates-warn" hidden></p>
+        <div id="hypo-banks"></div>
+
+        <details class="howto">
+          <summary>Jak se to počítá</summary>
+          <p>
+            Úvěr je nejnižší ze stropů: <strong>DSTI</strong> (podíl všech
+            splátek na čistém měsíčním příjmu), <strong>DTI</strong> (celkový
+            dluh jako násobek čistého ročního příjmu) a
+            <strong>LTV</strong> (podíl úvěru na ceně nemovitosti, jen když
+            zadáte vlastní peníze).
+          </p>
+          <p>
+            <strong>Od ČNB:</strong> závazné je jen LTV 80 %, do 36 let 90 %.
+            Horní hranici DSTI a DTI teď nestanovuje, ale nad DSTI 40 % a DTI 8
+            žádá od bank obezřetnost.
+          </p>
+          <p>
+            <strong>Co model nezná:</strong> životní náklady domácnosti podle
+            norem banky, děti, typ a délku pracovního poměru ani registry
+            dlužníků. Skutečná nabídka proto může být nižší, hlavně
+            u nižších příjmů.
+          </p>
+          <p>
+            <strong>Sazba pro mě</strong> = zveřejněná sazba „od“ + zveřejněné
+            přirážky za to, co nesplníte (účet, pojištění, energetická třída,
+            LTV nad 80 %, malý úvěr). Věk zkracuje splatnost podle limitu banky;
+            kde ho banka nezveřejňuje, počítám se 70 lety. U více žadatelů zadejte
+            věk nejstaršího. Konečnou sazbu určí
+            banka individuálně podle bonity, to odsud zjistit nejde.
+          </p>
+          <p>
+            <strong>Sazby „od“</strong> se denně čtou ze dvou srovnávačů a porovnávají:
+            <a href="https://www.moneyo.cz/hypotecni-sazby/" target="_blank" rel="noopener">Moneyo</a>
+            a
+            <a href="https://hypoteky.com/srovnani-hypotek/" target="_blank" rel="noopener">hypoteky.com</a>.
+            Při neshodě se počítá s vyšší sazbou.
+          </p>
+        </details>
+      </section>
+
       <p class="install" id="install-hint">
         <strong>Do telefonu:</strong> v Safari zvolte Sdílet → Přidat na plochu.
         V Chrome menu → Instalovat aplikaci / Přidat na plochu.
@@ -379,7 +552,7 @@
 
       <footer class="disclaimer">
         Orientační výpočet pro rok <strong>2026</strong>. Nejde o daňové
-        poradenství. Model počítá základní slevu na poplatníka, HPP bez dětí a
+        ani úvěrové poradenství, výše hypotéky není nabídka banky. Model počítá základní slevu na poplatníka, HPP bez dětí a
         OSVČ na hlavní činnost (IT, 60% paušál). Skutečné odvody závisí na vaší
         situaci.
       </footer>

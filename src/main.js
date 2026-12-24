@@ -6,7 +6,8 @@ import {
   formatFlatTaxSuggestion,
   suggestFlatTaxBand,
 } from "./tax/flatTaxBand.js";
-import { calcHpp } from "./tax/hpp.js";
+import { initMortgage } from "./mortgage/ui.js";
+import { calcHpp, grossFromNet } from "./tax/hpp.js";
 import { calcOsvc } from "./tax/osvc.js";
 
 const STORAGE_KEY = "mzda-kalkulacka-2026";
@@ -15,6 +16,8 @@ const els = {
   tabs: document.querySelectorAll("[data-tab]"),
   panelHpp: document.getElementById("panel-hpp"),
   panelOsvc: document.getElementById("panel-osvc"),
+  panelHypo: document.getElementById("panel-hypo"),
+  hppInputBtns: document.querySelectorAll("[data-hpp-input]"),
   hppGross: document.getElementById("hpp-gross"),
   hppBonus: document.getElementById("hpp-bonus"),
   hppCredit: document.getElementById("hpp-credit"),
@@ -34,6 +37,7 @@ const els = {
 
 const state = {
   tab: "hpp",
+  hppInput: "gross",
   hppGross: "40000",
   hppBonus: "",
   hppCredit: true,
@@ -44,6 +48,9 @@ const state = {
   osvcBand: "I",
   osvcBandManual: false,
 };
+
+/** Zadání před přepnutím na čistou mzdu, jen do zavření stránky. */
+let hppBefore = null;
 
 function loadState() {
   try {
@@ -77,19 +84,33 @@ function setTab(tab) {
   }
   els.panelHpp.hidden = tab !== "hpp";
   els.panelOsvc.hidden = tab !== "osvc";
+  els.panelHypo.hidden = tab !== "hypo";
   saveState();
 }
 
 function renderHpp() {
+  // V režimu „čistá“ drží pole čistou mzdu a hrubá se dopočítá.
+  const fromNet = state.hppInput === "net";
+  const amount = parseKc(state.hppGross);
   const r = calcHpp({
-    gross: parseKc(state.hppGross),
-    bonus: parseKc(state.hppBonus),
+    gross: fromNet
+      ? grossFromNet(amount, { taxpayerCredit: state.hppCredit })
+      : amount,
+    bonus: fromNet ? 0 : parseKc(state.hppBonus),
     taxpayerCredit: state.hppCredit,
   });
 
-  document.getElementById("hpp-net").textContent = formatKc(r.net);
+  document.getElementById("hpp-gross-label").textContent = fromNet
+    ? "Čistá mzda"
+    : "Hrubá mzda";
+  document.getElementById("hpp-bonus-field").hidden = fromNet;
+  document.getElementById("hpp-hero-label").textContent = fromNet
+    ? "Potřebná hrubá mzda měsíčně"
+    : "Čistá mzda měsíčně";
+  const main = fromNet ? r.gross : r.net;
+  document.getElementById("hpp-net").textContent = formatKc(main);
   document.getElementById("hpp-net-year").textContent =
-    `za rok cca ${formatKc(r.net * 12)}`;
+    `za rok cca ${formatKc(main * 12)}`;
   document.getElementById("hpp-gross-out").textContent = formatKc(r.gross);
   document.getElementById("hpp-sp").textContent = `− ${formatKc(r.sp)}`;
   document.getElementById("hpp-zp").textContent = `− ${formatKc(r.zp)}`;
@@ -220,6 +241,11 @@ function render() {
 }
 
 function syncForm() {
+  for (const btn of els.hppInputBtns) {
+    const on = btn.dataset.hppInput === state.hppInput;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", String(on));
+  }
   els.hppGross.value = state.hppGross;
   els.hppBonus.value = state.hppBonus;
   els.hppCredit.checked = state.hppCredit;
@@ -242,6 +268,35 @@ function syncForm() {
 function bind() {
   for (const btn of els.tabs) {
     btn.addEventListener("click", () => setTab(btn.dataset.tab));
+  }
+  for (const btn of els.hppInputBtns) {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.hppInput;
+      if (next === state.hppInput) return;
+      // Přepočte částku v poli, aby přepnutí nezměnilo mzdu (bonus se sečte).
+      const amount = parseKc(state.hppGross);
+      const taxpayerCredit = state.hppCredit;
+      if (next === "net") {
+        const bonus = parseKc(state.hppBonus);
+        const net = Math.round(calcHpp({ gross: amount, bonus, taxpayerCredit }).net);
+        hppBefore = { gross: state.hppGross, bonus: state.hppBonus, net, taxpayerCredit };
+        state.hppGross = String(net);
+        state.hppBonus = "";
+      } else if (
+        hppBefore?.net === amount &&
+        hppBefore.taxpayerCredit === taxpayerCredit
+      ) {
+        // Čistá se nezměnila: vrať původní zadání, zpětný výpočet není jednoznačný.
+        state.hppGross = hppBefore.gross;
+        state.hppBonus = hppBefore.bonus;
+      } else {
+        state.hppGross = String(grossFromNet(amount, { taxpayerCredit }));
+      }
+      state.hppInput = next;
+      saveState();
+      syncForm();
+      render();
+    });
   }
   els.hppGross.addEventListener("input", () => {
     state.hppGross = els.hppGross.value;
@@ -331,4 +386,5 @@ loadState();
 syncForm();
 bind();
 render();
+initMortgage();
 setupPwa();

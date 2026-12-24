@@ -1,8 +1,9 @@
-const CACHE = "mzda-kalkulacka-2026-v1";
+const CACHE = "mzda-kalkulacka-2026-v2";
 const PRECACHE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./data/rates.json",
   "./assets/app.js",
   "./assets/index.css",
   "./icons/icon-192.png",
@@ -44,7 +45,7 @@ self.addEventListener("fetch", (event) => {
         if (fresh.ok) cache.put(req, fresh.clone());
         return fresh;
       } catch {
-        const cached = await cache.match(req);
+        const cached = await cache.match(req, { ignoreVary: true });
         if (cached) return cached;
         if (req.mode === "navigate") {
           return (await cache.match("./index.html")) || (await cache.match("./"));

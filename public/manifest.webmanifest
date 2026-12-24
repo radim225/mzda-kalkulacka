@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Mzda kalkulačka",
   "short_name": "Mzda",
-  "description": "Orientační čistá mzda HPP a take-home OSVČ IT. Česká republika, 2026.",
+  "description": "Orientační čistá mzda HPP a take-home OSVČ IT a výše hypotéky podle příjmu. Česká republika, 2026.",
   "lang": "cs",
   "dir": "ltr",
   "start_url": "./",

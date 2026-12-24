@@ -27,13 +27,14 @@ export function formatSignedKc(value) {
   return abs;
 }
 
-/** Vstup: mezery, české desetinné čárky. */
+/** Vstup: mezery, desetinná čárka, tečky mezi tisíci, koncovky Kč / ,- / % / x. */
 export function parseKc(raw) {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
   const s = String(raw)
     .trim()
     .replace(/\s/g, "")
-    .replace(/\u00a0/g, "")
+    .replace(/(?:kč|,-+|%|[x×])$/i, "")
+    .replace(/^\d{1,3}(?:\.\d{3})+(?=,|$)/, (m) => m.replaceAll(".", ""))
     .replace(",", ".");
   if (!s) return 0;
   const n = Number(s);
