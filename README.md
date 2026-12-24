@@ -34,9 +34,10 @@ Repozitář: https://github.com/radim225/mzda-kalkulacka
 - Z čistého příjmu nebo hrubé mzdy odhadne, kolik půjčí 10 bank a za jakou sazbu
 - Sazba pro žadatele = zveřejněná „od“ + zveřejněné přirážky (účet, pojištění, energetická třída, LTV nad 80 %, malý úvěr); věk zkracuje splatnost
 - Úvěr = nejnižší ze stropů DSTI, DTI a LTV (LTV jen při zadaných vlastních penězích)
-- **DSTI a DTI jsou předpoklad** (45 % / 8,5, do 36 let 50 % / 9,5). Zveřejňuje je jen
-  KB (DSTI 50–60 %, počítá se 50 %) a Air Bank (DTI 8,5 / 9,5);
-  lze je přepsat globálně i u jednotlivé banky. Zdroje jsou v [`src/mortgage/banks.js`](src/mortgage/banks.js).
+- **Doporučené DSTI podle příjmu**: co zbývá po běžných výdajích lidí s podobným příjmem (ČSÚ 2025), nejvýš 60 %.
+  Výpočet a zdroje jsou v [`src/mortgage/recommend.js`](src/mortgage/recommend.js). Jde přepnout na 45–60 % nebo zadat vlastní výdaje.
+- **DTI je předpoklad** (8,5, do 36 let 9,5), zveřejňuje ho jen Air Bank. DSTI i DTI jdou přepsat u každé banky,
+  viz [`src/mortgage/banks.js`](src/mortgage/banks.js)
 - Model nezná životní náklady podle norem bank, takže skutečná nabídka může být nižší
 
 #### Sazby

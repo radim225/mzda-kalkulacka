@@ -4,6 +4,7 @@ import { parseKc } from "../src/format.js";
 import { loanFromPayment, maxMortgage, monthlyPayment } from "../src/mortgage/calc.js";
 import { LIMITS } from "../src/mortgage/banks.js";
 import { personalOffer } from "../src/mortgage/offer.js";
+import { recommendDsti, typicalLivingCosts } from "../src/mortgage/recommend.js";
 import { mergeRates, parseRateTable } from "../src/mortgage/rates.js";
 import { calcHpp, grossFromNet } from "../src/tax/hpp.js";
 
@@ -125,7 +126,7 @@ describe("sazba podle žadatele", () => {
     otherPayments: 0, otherDebt: 0, ownFunds: null,
   };
   const offer = (change = {}, b = bank, limits = LIMITS.under36) =>
-    personalOffer({ ...bank, ...b }, 5, { ...profile, ...change }, limits);
+    personalOffer({ ...bank, ...b }, 5, { ...profile, ...change }, { dsti: 0.45, ...limits });
 
   it("splněné podmínky nechají sazbu „od“, nesplněné přičtou přirážky", () => {
     assert.equal(offer().rate, 5);
@@ -179,5 +180,28 @@ describe("zápis čísel", () => {
     assert.equal(parseKc("4,5 %"), 4.5);
     assert.equal(parseKc("4.5"), 4.5);
     assert.equal(parseKc("8,5x"), 8.5);
+  });
+});
+
+describe("doporučené DSTI", () => {
+  it("roste s příjmem a zastaví se na 60 %", () => {
+    const at = (net, who) => recommendDsti(net, who).dsti;
+    assert.deepEqual([20_000, 30_000, 50_000, 200_000].map((n) => at(n)), [0, 0.27, 0.43, 0.6]);
+    let last = 0;
+    for (let net = 10_000; net <= 300_000; net += 500) {
+      assert.ok(at(net) >= last, String(net));
+      last = at(net);
+    }
+  });
+
+  it("výdaje sedí na bod ČSÚ a rostou s domácností", () => {
+    assert.equal(typicalLivingCosts(39_654), 25_588);
+    assert.ok(typicalLivingCosts(80_000, { adults: 2, children: 2 }) > typicalLivingCosts(80_000, { adults: 2 }));
+    assert.equal(recommendDsti(80_000, { adults: 2 }).dsti, 0.45);
+  });
+
+  it("vlastní výdaje mají přednost, i nulové", () => {
+    assert.equal(recommendDsti(50_000, { ownCosts: 30_000 }).dsti, 0.4);
+    assert.equal(recommendDsti(50_000, { ownCosts: 0 }).dsti, 0.6);
   });
 });
