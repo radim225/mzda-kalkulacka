@@ -1,0 +1,267 @@
+{
+  "fetchedAt": "2026-12-24T17:43:53.175Z",
+  "sources": [
+    "moneyo",
+    "hypoteky"
+  ],
+  "banks": {
+    "moneta": {
+      "1": {
+        "rate": 4.79,
+        "status": "single",
+        "sources": {
+          "moneyo": 4.79
+        }
+      },
+      "3": {
+        "rate": 4.99,
+        "status": "single",
+        "sources": {
+          "moneyo": 4.99
+        }
+      },
+      "5": {
+        "rate": 5.39,
+        "status": "single",
+        "sources": {
+          "moneyo": 5.39
+        }
+      }
+    },
+    "fio": {
+      "1": {
+        "rate": 4.88,
+        "status": "match",
+        "sources": {
+          "moneyo": 4.88,
+          "hypoteky": 4.88
+        }
+      },
+      "3": {
+        "rate": 5.08,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.08,
+          "hypoteky": 5.08
+        }
+      },
+      "5": {
+        "rate": 5.28,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.28,
+          "hypoteky": 5.28
+        }
+      }
+    },
+    "airbank": {
+      "3": {
+        "rate": 5.39,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.39,
+          "hypoteky": 5.39
+        }
+      },
+      "5": {
+        "rate": 5.49,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.49,
+          "hypoteky": 5.49
+        }
+      },
+      "10": {
+        "rate": 5.89,
+        "status": "single",
+        "sources": {
+          "hypoteky": 5.89
+        }
+      }
+    },
+    "unicredit": {
+      "3": {
+        "rate": 5.39,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.39,
+          "hypoteky": 5.39
+        }
+      },
+      "5": {
+        "rate": 5.79,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.79,
+          "hypoteky": 5.79
+        }
+      }
+    },
+    "csas": {
+      "1": {
+        "rate": 5.49,
+        "status": "conflict",
+        "sources": {
+          "moneyo": 5.49,
+          "hypoteky": 5.39
+        }
+      },
+      "3": {
+        "rate": 5.69,
+        "status": "conflict",
+        "sources": {
+          "moneyo": 5.69,
+          "hypoteky": 5.39
+        }
+      },
+      "5": {
+        "rate": 5.89,
+        "status": "conflict",
+        "sources": {
+          "moneyo": 5.89,
+          "hypoteky": 5.59
+        }
+      },
+      "10": {
+        "rate": 5.99,
+        "status": "suspect",
+        "sources": {
+          "hypoteky": 5.99
+        }
+      }
+    },
+    "partners": {
+      "1": {
+        "rate": 5.09,
+        "status": "single",
+        "sources": {
+          "moneyo": 5.09
+        }
+      },
+      "3": {
+        "rate": 5.69,
+        "status": "single",
+        "sources": {
+          "moneyo": 5.69
+        }
+      },
+      "5": {
+        "rate": 5.79,
+        "status": "single",
+        "sources": {
+          "moneyo": 5.79
+        }
+      }
+    },
+    "rb": {
+      "1": {
+        "rate": 5.09,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.09,
+          "hypoteky": 5.09
+        }
+      },
+      "3": {
+        "rate": 5.69,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.69,
+          "hypoteky": 5.69
+        }
+      },
+      "5": {
+        "rate": 5.89,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.89,
+          "hypoteky": 5.89
+        }
+      },
+      "10": {
+        "rate": 6.29,
+        "status": "single",
+        "sources": {
+          "hypoteky": 6.29
+        }
+      }
+    },
+    "csob": {
+      "1": {
+        "rate": 5.64,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.64,
+          "hypoteky": 5.64
+        }
+      },
+      "3": {
+        "rate": 5.74,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.74,
+          "hypoteky": 5.74
+        }
+      },
+      "5": {
+        "rate": 6.14,
+        "status": "match",
+        "sources": {
+          "moneyo": 6.14,
+          "hypoteky": 6.14
+        }
+      },
+      "10": {
+        "rate": 6.94,
+        "status": "single",
+        "sources": {
+          "hypoteky": 6.94
+        }
+      }
+    },
+    "mbank": {
+      "3": {
+        "rate": 5.89,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.89,
+          "hypoteky": 5.89
+        }
+      },
+      "5": {
+        "rate": 5.99,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.99,
+          "hypoteky": 5.99
+        }
+      }
+    },
+    "kb": {
+      "1": {
+        "rate": 5.69,
+        "status": "match",
+        "sources": {
+          "moneyo": 5.69,
+          "hypoteky": 5.69
+        }
+      },
+      "3": {
+        "rate": 6.14,
+        "status": "match",
+        "sources": {
+          "moneyo": 6.14,
+          "hypoteky": 6.14
+        }
+      },
+      "5": {
+        "rate": 6.49,
+        "status": "match",
+        "sources": {
+          "moneyo": 6.49,
+          "hypoteky": 6.49
+        }
+      }
+    }
+  }
+}

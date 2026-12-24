@@ -54,3 +54,23 @@ export function calcHpp({
     employerCost,
   };
 }
+
+/**
+ * Hrubá mzda k zadané čisté: nejnižší celá částka, jejíž čistá dosáhne cíle.
+ * Základ daně skáče po 100 Kč, proto se nejdřív hledá stokoruna, pak koruna.
+ */
+export function grossFromNet(net, { taxpayerCredit = true } = {}) {
+  const target = Math.min(Math.max(0, Math.round(Number(net) || 0)), 100_000_000);
+  if (target === 0) return 0;
+  const netOf = (gross) => calcHpp({ gross, taxpayerCredit }).net;
+  let lo = 0;
+  let hi = Math.ceil(target / 50); // čistá je vždy nad 50 % hrubé
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (netOf(mid * 100) >= target) hi = mid;
+    else lo = mid;
+  }
+  let gross = lo * 100 + 1;
+  while (netOf(gross) < target) gross += 1;
+  return gross;
+}

@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Denní obnova sazeb hypoték
+    - cron: "23 4 * * *"
 
 permissions:
   contents: read
@@ -13,7 +16,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
   cancel-in-progress: true
 
 jobs:
@@ -27,6 +30,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Ukáže, zda jdou oba zdroje číst z GitHub runneru; výpadek cizího webu PR neblokuje.
+      - if: github.event_name == 'pull_request'
+        run: npm run rates -- --strict
+        continue-on-error: true
       - run: npm run build
 
   deploy:
@@ -43,6 +50,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run rates
+        env:
+          RATES_PREVIOUS_URL: https://radim225.github.io/mzda-kalkulacka/data/rates.json
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -50,3 +60,14 @@ jobs:
           path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub vypíná plánované běhy veřejných repozitářů po 60 dnech bez aktivity.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

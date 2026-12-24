@@ -14,6 +14,7 @@ Repozitář: https://github.com/radim225/mzda-kalkulacka
 ### Zaměstnanec (HPP)
 - Hrubá mzda a volitelný bonus (počítá se jako mzda)
 - Okamžitá čistá mzda; daň 15/23 % z daňového základu (hranice 3× průměrná mzda) se počítá automaticky
+- Lze zadat i **čistou** mzdu, hrubá se dopočítá
 - Přepínač slevy na poplatníka (2 570 Kč / měsíc)
 - Rozklad: sociální 7,1 %, zdravotní 4,5 %, daň, čistá
 - Volitelně náklady zaměstnavatele 33,8 % (24,8 % + 9 %)
@@ -28,6 +29,24 @@ Repozitář: https://github.com/radim225/mzda-kalkulacka
   nepoužívají se.
 - Informativní minimální zálohy SP (5 720 Kč v 1. pololetí, 5 005 Kč od 7/2026) a ZP 3 306 Kč
 - Srovnání stejné částky HPP vs. OSVČ
+
+### Hypotéka
+- Z čistého příjmu nebo hrubé mzdy odhadne, kolik půjčí 10 bank a za jakou sazbu
+- Sazba pro žadatele = zveřejněná „od“ + zveřejněné přirážky (účet, pojištění, energetická třída, LTV nad 80 %, malý úvěr); věk zkracuje splatnost
+- Úvěr = nejnižší ze stropů DSTI, DTI a LTV (LTV jen při zadaných vlastních penězích)
+- **DSTI a DTI jsou předpoklad** (45 % / 8,5, do 36 let 50 % / 9,5). Zveřejňuje je jen
+  KB (DSTI 50–60 %, počítá se 50 %) a Air Bank (DTI 8,5 / 9,5);
+  lze je přepsat globálně i u jednotlivé banky. Zdroje jsou v [`src/mortgage/banks.js`](src/mortgage/banks.js).
+- Model nezná životní náklady podle norem bank, takže skutečná nabídka může být nižší
+
+#### Sazby
+`npm run rates` čte Moneyo a hypoteky.com, porovná je a zapíše `public/data/rates.json`.
+GitHub Actions to dělá denně a při každém nasazení. Pravidla:
+- neshoda zdrojů → počítá se s vyšší sazbou a aplikace ukáže obě
+- skok o více než 1 p. b., který nepotvrdí oba zdroje → 3 dny zůstává předchozí hodnota
+- sazba, která ze zdrojů zmizí → 14 dní se nese s původním datem
+- změna struktury stránky nebo výpadek zdroje → použije se druhý, případně poslední platná data
+- data starší než 7 dní aplikace označí varováním
 
 ## Instalace na plochu telefonu
 

@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --host --port 4173",
     "test": "node --test tests/*.test.js",
+    "rates": "node scripts/update-rates.js",
     "icons": "node scripts/generate-icons.js"
   },
   "devDependencies": {
