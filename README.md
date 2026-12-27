@@ -1,66 +1,48 @@
 # Mzda kalkulačka
 
-Mobilní PWA pro **orientační** výpočet čisté mzdy zaměstnance (HPP) a skutečného take-home OSVČ v IT s 60% výdajovým paušálem. Rok **2026**, uživatelské rozhraní česky.
+Mobile-first progressive web app that estimates **2026 Czech net pay** for employees (HPP) and IT contractors (OSVČ) using the 60% lump-sum expense regime, then compares the two. A third tab estimates mortgage capacity from net income across ten Czech banks.
 
-Živá aplikace (GitHub Pages):
-**https://radim225.github.io/mzda-kalkulacka/**
+The UI is in Czech. Figures are an orientation model, not tax or lending advice.
 
-Repozitář: https://github.com/radim225/mzda-kalkulacka
+**Live demo:** https://radim225.github.io/mzda-kalkulacka/
 
-> Soukromý repozitář: GitHub Pages u private repo často vyžaduje **GitHub Pro**. V Settings → Pages nastavte zdroj na **GitHub Actions**. Bez toho workflow testy projdou, ale publikování stránek selže.
+## What it does
 
-## Co umí
+### Employee (HPP)
+- Gross salary plus optional bonus, or reverse calculation from a target net amount
+- Automatic 15% / 23% income-tax bracket from the tax base
+- Taxpayer credit (2,570 CZK / month) as a toggle
+- Breakdown of social insurance (7.1%), health insurance (4.5%), tax, and net pay
+- Optional employer cost at 33.8% (24.8% social + 9% health)
 
-### Zaměstnanec (HPP)
-- Hrubá mzda a volitelný bonus (počítá se jako mzda)
-- Okamžitá čistá mzda; daň 15/23 % z daňového základu (hranice 3× průměrná mzda) se počítá automaticky
-- Lze zadat i **čistou** mzdu, hrubá se dopočítá
-- Přepínač slevy na poplatníka (2 570 Kč / měsíc)
-- Rozklad: sociální 7,1 %, zdravotní 4,5 %, daň, čistá
-- Volitelně náklady zaměstnavatele 33,8 % (24,8 % + 9 %)
+### Self-employed IT (OSVČ)
+- Monthly or annual income (excluding VAT)
+- Default regime: classic tax with a **60% lump-sum expense** (expense cap 1,200,000 CZK)
+- Take-home = income − tax − social − health. Lump-sum expenses reduce the tax base; they are not cash leaving the account
+- Flat-tax toggle with a suggested band I / II / III from annual income (IT, 60% lump sum, at least 75% of income in that activity). The band can be overridden
+- Side-by-side comparison of the same amount as HPP vs OSVČ
 
-### OSVČ (IT)
-- Příjem měsíčně nebo ročně (bez DPH)
-- Výchozí režim: klasika + **60% paušál** (strop výdajů 1 200 000 Kč)
-- Take-home = příjem − daň − SP − ZP. Paušální výdaje **nejsou** hotovostní výdaj.
-- Přepínač paušální daně: **návrh pásma I / II / III** z ročního příjmu
-  (předpoklad IT 60 % paušál, ≥ 75 % příjmů). Pásmo lze ručně změnit.
-  Zálohy 9 162 / 16 745 / 27 139 Kč měsíčně. V klasice se pásma skryjí —
-  nepoužívají se.
-- Informativní minimální zálohy SP (5 720 Kč v 1. pololetí, 5 005 Kč od 7/2026) a ZP 3 306 Kč
-- Srovnání stejné částky HPP vs. OSVČ
+### Mortgage
+- From net income or gross salary, estimates how much ten Czech banks would lend and at what rate
+- Loan size is the lowest of DSTI, DTI, and LTV caps (LTV only when own funds are entered)
+- Recommended DSTI from remaining income after typical household spending (CZSO 2025), capped at 60%
+- Published “from” rates are refreshed daily from two comparison sites; disagreements use the higher rate
 
-### Hypotéka
-- Z čistého příjmu nebo hrubé mzdy odhadne, kolik půjčí 10 bank a za jakou sazbu
-- Sazba pro žadatele = zveřejněná „od“ + zveřejněné přirážky (účet, pojištění, energetická třída, LTV nad 80 %, malý úvěr); věk zkracuje splatnost
-- Úvěr = nejnižší ze stropů DSTI, DTI a LTV (LTV jen při zadaných vlastních penězích)
-- **Doporučené DSTI podle příjmu**: co zbývá po běžných výdajích lidí s podobným příjmem (ČSÚ 2025), nejvýš 60 %.
-  Výpočet a zdroje jsou v [`src/mortgage/recommend.js`](src/mortgage/recommend.js). Jde přepnout na 45–60 % nebo zadat vlastní výdaje.
-- **DTI je předpoklad** (8,5, do 36 let 9,5), zveřejňuje ho jen Air Bank. DSTI i DTI jdou přepsat u každé banky,
-  viz [`src/mortgage/banks.js`](src/mortgage/banks.js)
-- Model nezná životní náklady podle norem bank, takže skutečná nabídka může být nižší
+## Tech stack
 
-#### Sazby
-`npm run rates` čte Moneyo a hypoteky.com, porovná je a zapíše `public/data/rates.json`.
-GitHub Actions to dělá denně a při každém nasazení. Pravidla:
-- neshoda zdrojů → počítá se s vyšší sazbou a aplikace ukáže obě
-- skok o více než 1 p. b., který nepotvrdí oba zdroje → 3 dny zůstává předchozí hodnota
-- sazba, která ze zdrojů zmizí → 14 dní se nese s původním datem
-- změna struktury stránky nebo výpadek zdroje → použije se druhý, případně poslední platná data
-- data starší než 7 dní aplikace označí varováním
+- Vanilla JavaScript (ES modules), HTML, and CSS
+- [Vite](https://vitejs.dev/) 7 for local dev and the static production build
+- Installable PWA: web app manifest, service worker, icons; works offline after the first visit
+- Node.js built-in test runner (`node --test`)
+- GitHub Actions: tests, production build, daily mortgage-rate refresh, deploy to GitHub Pages
 
-## Instalace na plochu telefonu
+No backend and no API keys. Calculation runs in the browser. Last-used inputs stay in `localStorage` on the device.
 
-Aplikace je instalovatelná PWA (manifest, service worker, ikony).
+Tax constants for 2026 live in [`src/constants.js`](src/constants.js), with statute references and the 2026 average wage of 48,967 CZK.
 
-1. Otevřete stránku v Safari (iPhone) nebo Chrome (Android).
-2. **iPhone:** tlačítko Sdílet → **Přidat na plochu**.
-3. **Android:** menu prohlížeče → **Instalovat aplikaci** nebo **Přidat na plochu**.
-4. Ikona „Mzda“ se objeví mezi aplikacemi a jde otevřít bez adresního řádku.
+## Local setup
 
-Funguje i offline po první návštěvě.
-
-## Lokální spuštění
+Requires Node.js 22 (same version as CI).
 
 ```bash
 npm install
@@ -68,37 +50,28 @@ npm test
 npm run dev
 ```
 
-Sestavení statického webu do `dist/`:
+Production build into `dist/`:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Žádný backend, žádné tajné klíče. Čistě statický frontend.
+Refresh mortgage rates from the two public comparison sites:
 
-## Testy
+```bash
+npm run rates
+```
 
-`npm test` kontroluje daňovou matematiku (mimo jiné hrubá 40 000 Kč → čistá **31 930 Kč** se slevou na poplatníka, roční případ OSVČ 60% paušál a návrh pásma paušální daně podle pravidel Finanční správy).
+## Tests
 
-## Daňové konstanty 2026
+`npm test` covers the tax math and mortgage helpers, including:
 
-Všechny sazby jsou v [`src/constants.js`](src/constants.js) s odkazy na zákony a průměrnou mzdu 48 967 Kč. Úpravy jen tam.
+- Gross 40,000 CZK with the taxpayer credit → net **31,930 CZK**
+- Reverse net-to-gross conversion
+- OSVČ 60% lump-sum annual case and flat-tax band suggestion
+- Mortgage payment, DSTI / DTI / LTV caps, and rate-table merge rules
 
-**Toto není daňové poradenství.** Jde o zjednodušený model (bez dětí, bez vedlejší činnosti, bez slevy na manžela/ku). Závazné je vyúčtování mzdy, přiznání a přehledy na OSSZ / zdravotní pojišťovnu.
+## Disclaimer
 
-### Pásma paušální daně (návrh v aplikaci)
-
-Aplikace u IT navrhne **nejnižší přípustné** pásmo:
-
-| Pásmo | Příjem | Podmínka (zjednodušeně) |
-| --- | --- | --- |
-| I | do 1 000 000 Kč | vždy |
-| I | do 1 500 000 Kč | ≥ 75 % příjmů s 60% nebo 80% paušálem (IT) |
-| I | do 2 000 000 Kč | ≥ 75 % příjmů s 80% paušálem |
-| II | do 1 500 000 Kč | vždy |
-| II | do 2 000 000 Kč | ≥ 75 % příjmů s 60% nebo 80% paušálem (IT) |
-| III | do 2 000 000 Kč | bez ohledu na činnost |
-| — | nad 2 000 000 Kč | paušální daň nelze |
-
-Měsíční zálohy se nemění: I 9 162 Kč, II 16 745 Kč, III 27 139 Kč.
+This is a simplified 2026 model (no children, no secondary activity, no spouse credit). Binding figures come from the payroll statement, the tax return, and OSSZ / health-insurance filings. Mortgage estimates ignore each bank’s living-cost norms, so a real offer can be lower.
