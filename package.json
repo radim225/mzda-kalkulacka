@@ -13,6 +13,6 @@
     "icons": "node scripts/generate-icons.js"
   },
   "devDependencies": {
-    "vite": "^7.1.5"
+    "vite": "^7.3.8"
   }
 }
